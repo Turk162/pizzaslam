@@ -117,7 +117,7 @@ function spriteGiocatore(chi, colpo) {
   const g = c.getContext('2d'), nic = chi === 'nicola';
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const box = (x, y, w, h, col) => { R(x, y, w, h, PAL.K); R(x + 1, y + 1, w - 2, h - 2, col); };
-  const ry = colpo ? 0 : 9;                                // racchetta: azzurra Nicola, arancio Antonio
+  const ry = colpo ? 0 : 9;                                // racchetta: azzurra Nicola, arancio Vincenzo
   box(23, ry, 9, 11, nic ? '#3bb4f4' : PAL.O);
   R(25, ry + 2, 5, 7, PAL.W);
   for (let i = 0; i < 3; i++) { R(25, ry + 3 + i * 2, 5, 1, PAL.w); R(25 + i * 2, ry + 2, 1, 7, PAL.w); }

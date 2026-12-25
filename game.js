@@ -32,7 +32,7 @@ const PIZZE = [
 ];
 // ---- Regolazioni ----
 const SET_PER_VINCERE = 3;         // al meglio dei cinque: chi arriva a 3 vince l'incontro
-const PRIMO_IMPOSSIBILE = 3;       // nel primo incontro, da questo set in poi non si può vincere: Antonio rimonta
+const PRIMO_IMPOSSIBILE = 3;       // nel primo incontro, da questo set in poi non si può vincere: Vincenzo rimonta
 const VOLO = 2.1, INTERVALLO = 1.15;   // secondi: durata di un tiro, pausa fra due tiri
 const T_ORDINE = 3, T_CONTO = 0.8;
 
@@ -54,7 +54,7 @@ if (PROVA.has('partita')) { scrivi('incontri', PROVA.get('partita') - 1); scrivi
 const sprites = {};
 for (const k in ING) sprites[k] = spriteDaGriglia(GRIGLIE[k]);
 const NIC = [false, true].map(c => spriteGiocatore('nicola', c));
-const AVV = [false, true].map(c => spriteGiocatore('antonio', c));
+const AVV = [false, true].map(c => spriteGiocatore('vincenzo', c));
 const unita = () => 3;
 const uT = () => 3;                // grandezza dei giocatori (più piccolo = visuale più lontana)
 const yAvv = () => TEN_H * uT() + 40, yNic = () => H - 30;      // linee di fondo (piedi)
@@ -172,13 +172,13 @@ function tira() {
 }
 function mostraFine(titolo, motivo, bottone) {
   $('titoloFine').textContent = titolo; $('motivo').textContent = motivo; $('btnRiprova').textContent = bottone;
-  $('set').textContent = 'Set: Nicola ' + leggi('setN') + ' - ' + leggi('setA') + ' Antonio';
+  $('set').textContent = 'Set: Nicola ' + leggi('setN') + ' - ' + leggi('setA') + ' Vincenzo';
   setTimeout(() => { if (stato === 'fine') $('fine').classList.remove('nascosto'); }, 600);
 }
 function perso(motivo) {
   stato = 'fine'; scrivi('setA', leggi('setA') + 1); suonoErrore();
-  if (leggi('setA') >= SET_PER_VINCERE) mostraFine('Game over', motivo + ' Antonio vince l\'incontro.', 'Ricomincia');
-  else mostraFine('Set ad Antonio', motivo, 'Prossimo set');
+  if (leggi('setA') >= SET_PER_VINCERE) mostraFine('Game over', motivo + ' Vincenzo vince l\'incontro.', 'Ricomincia');
+  else mostraFine('Set a Vincenzo', motivo, 'Prossimo set');
 }
 function vinto() {
   stato = 'fine'; scrivi('setN', leggi('setN') + 1); fanfara();
@@ -268,7 +268,7 @@ function disegnaTabellone() {
   testo(String(leggi('setA')), m + 25, h / 2 + 1, 20, '#fff', PAL.K);
   testo('-', m, h / 2, 18, '#ffd34a');
   testo('N. RICCI', (m - 42) / 2, h / 2 + 1, dim, '#fff');
-  testo('A. CAPUANO', W - (m - 42) / 2, h / 2 + 1, dim, '#fff');
+  testo('V. CAPUANO', W - (m - 42) / 2, h / 2 + 1, dim, '#fff');
 }
 function disegna() {
   const u = unita();
