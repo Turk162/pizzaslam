@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pizza Slam</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="inizio" class="overlay">
+  <h1>Pizza<br>Slam</h1>
+  <div class="sfida">
+    <div><img src="img/nicola.png" alt=""><b>Nicola<br>Ricci</b></div>
+    <span>VS</span>
+    <div><img src="img/antonio.png" alt=""><b>Antonio<br>Capuano</b></div>
+  </div>
+  <p><b>Lascia passare</b> tutti gli ingredienti della pizza, anche più di uno.</p>
+  <p><b>Rimanda indietro</b> quelli che non c'entrano: trascina il dito per muoverti.</p>
+  <p class="set">Ogni pizza completata è un set: vince chi arriva a 3.</p>
+  <button id="btnInizia">Gioca</button>
+  <p class="nota">Se non senti nulla, togli il silenzioso dal telefono.</p>
+</div>
+<div id="fine" class="overlay nascosto">
+  <h2 id="titoloFine"></h2>
+  <p id="motivo"></p>
+  <p id="set" class="set"></p>
+  <button id="btnRiprova">Riprova</button>
+</div>
+<div id="pallina" class="overlay nascosto">
+  <h2>Hai vinto!</h2>
+  <canvas id="palla" class="palla"></canvas>
+  <p>C'è qualcosa dentro la pallina…<br><span id="comeScuotere"></span></p>
+</div>
+<div id="vittoria" class="overlay nascosto">
+  <div class="gusci"><canvas id="su" class="palla"></canvas><canvas id="giu" class="palla"></canvas></div>
+  <h2>Ecco il tuo regalo, Nicola!</h2>
+  <img id="regalo" src="img/regalo.jpg" alt="Le tue due magliette da tennis" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'manca',textContent:'[foto delle magliette]'}))">
+  <p><b>Nike Performance TEE HERITAGE</b><br>T-shirt sport<br>Burgundy Ash e White</p>
+  <p class="set">Arrivano il 30 dicembre</p>
+</div>
+<div id="ruota" class="overlay nascosto"><p>Ruota il telefono in verticale</p></div>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
