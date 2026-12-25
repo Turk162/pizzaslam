@@ -66,3 +66,8 @@ button:active, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #7d
 #vittoria .auguri img { height: 24vh; max-width: 46vw; border-radius: 0; }
 #vittoria .auguri p { font-size: 1.15rem; line-height: 1.4; }
 .auguri b { font-size: min(1.7rem, 7vw); color: #ffd24a; text-shadow: 3px 3px 0 #a3231a; white-space: nowrap; }
+
+/* Apertura: il pacco da scartare */
+#pacco { z-index: 15; touch-action: none; cursor: grab; transition: transform .8s ease-in, opacity .8s ease-in; }
+#pacco.nascosto { display: none; }
+#pacco.via { transform: translateY(110%) rotate(9deg); opacity: .6; pointer-events: none; }

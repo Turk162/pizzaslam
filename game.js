@@ -348,7 +348,71 @@ $('pallina').addEventListener('click', () => {
   if (D && D.requestPermission) D.requestPermission().catch(() => {});
 });
 
+// ---- Apertura: lo schermo è un pacco, la carta si strappa col dito ----
+const pacco = $('pacco'), pg = pacco.getContext('2d'), PU = 4;   // PU = lato di un "pixel" della carta
+let carta = null, pw = 0, ph = 0, strappati = 0, ditoP = null, ultimoFruscio = 0;
+function incarta() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  pacco.width = W * dpr; pacco.height = H * dpr; pg.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pw = Math.ceil(W / PU); ph = Math.ceil(H / PU); carta = new Uint8Array(pw * ph); strappati = 0;
+  const R = (x, y, w, h, col) => { pg.fillStyle = col; pg.fillRect(Math.round(x) * PU, Math.round(y) * PU, w * PU, h * PU); };
+  R(0, 0, pw, ph, '#c8261c');
+  for (let r = 0, y = 4; y < ph; y += 14, r++) for (let x = r % 2 ? 12 : 3, i = 0; x < pw; x += 18, i++) {
+    if ((i + r) % 2) { R(x + 2, y, 1, 1, '#ffd34a'); R(x + 1, y + 1, 3, 1, '#2f8f3a'); R(x, y + 2, 5, 1, '#2f8f3a'); R(x + 1, y + 3, 3, 1, '#2f8f3a'); R(x - 1, y + 4, 7, 1, '#2f8f3a'); R(x + 2, y + 5, 1, 1, '#5a3418'); }
+    else { R(x + 2, y, 1, 5, '#fff'); R(x, y + 2, 5, 1, '#fff'); R(x + 1, y + 1, 1, 1, '#fff'); R(x + 3, y + 1, 1, 1, '#fff'); R(x + 1, y + 3, 1, 1, '#fff'); R(x + 3, y + 3, 1, 1, '#fff'); }
+  }
+  const cx = Math.round(pw / 2), cy = Math.round(ph * 0.33);
+  R(cx - 6, 0, 12, ph, '#ffd34a'); R(cx - 6, 0, 2, ph, '#fff0a8'); R(cx + 4, 0, 2, ph, '#c9962a');   // nastro
+  R(0, cy - 6, pw, 12, '#ffd34a'); R(0, cy - 6, pw, 2, '#fff0a8'); R(0, cy + 4, pw, 2, '#c9962a');
+  for (const d of [-1, 1]) {                                                                       // fiocco
+    const B = (a, y, w, h, col) => R(d > 0 ? cx + a : cx - a - w, y, w, h, col);
+    for (let i = 0; i < 16; i++) B(4 + i, cy + 4 + i, 8, 2, i > 13 ? '#c9962a' : '#e8b030');       // code
+    for (let i = 0; i < 26; i++) {
+      const a = Math.round(4 + 11 * Math.sin(Math.PI * Math.min(1, (i + 3) / 28)));
+      B(3 + i, cy - a - 1, 1, 2 * a + 2, PAL.K); B(3 + i, cy - a, 1, 2 * a, '#ffd34a'); B(3 + i, cy - a, 1, 2, '#fff0a8');
+      if (i > 7 && i < 20) B(3 + i, cy - Math.round(a * 0.45), 1, Math.round(a * 0.9), '#c9962a');
+    }
+  }
+  R(cx - 6, cy - 7, 12, 14, PAL.K); R(cx - 5, cy - 6, 10, 12, '#ffd34a'); R(cx - 5, cy - 6, 10, 2, '#fff0a8');
+  const tw = Math.min(pw - 10, 78), tx = cx - Math.round(tw / 2), ty = Math.round(ph * 0.56);        // bigliettino
+  R(tx - 1, ty - 1, tw + 2, 34, PAL.K); R(tx, ty, tw, 32, '#fff8e0'); R(cx - 1, ty + 2, 3, 2, PAL.K);
+  const riga = (s, dy, dim, col) => { pg.font = 'bold ' + dim + 'px "Courier New", monospace'; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillStyle = col; pg.fillText(s, cx * PU, (ty + dy) * PU); };
+  riga('Per Nicola', 10, 32, '#c8261c'); riga('dagli zii del sud', 18, 19, PAL.K); riga('Strappa la carta col dito!', 26, 16, '#1f6b2a');
+}
+function strappa(x, y) {
+  const bx = Math.floor(x / PU), by = Math.floor(y / PU), r = 12;
+  for (let j = -r - 2; j <= r + 2; j++) for (let i = -r - 2; i <= r + 2; i++) {
+    const X = bx + i, Y = by + j; if (X < 0 || Y < 0 || X >= pw || Y >= ph || carta[Y * pw + X] === 1) continue;
+    const d = Math.hypot(i, j) + ((X * 7 + Y * 13) % 5) * 0.6;                                      // bordo irregolare
+    if (d < r) { carta[Y * pw + X] = 1; strappati++; pg.clearRect(X * PU, Y * PU, PU, PU); }
+    else if (d < r + 1.6) { pg.fillStyle = '#fff8e0'; pg.fillRect(X * PU, Y * PU, PU, PU); }        // bianco della carta strappata
+  }
+}
+function fruscio() {
+  const ora = performance.now(); if (!audio || audio.c.state !== 'running' || ora - ultimoFruscio < 90) return;
+  ultimoFruscio = ora;
+  const n = Math.floor(audio.c.sampleRate * 0.09), b = audio.c.createBuffer(1, n, audio.c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) * 0.15;
+  const s = audio.c.createBufferSource(); s.buffer = b; s.connect(audio.c.destination); s.start();
+}
+function scartato() {
+  carta = null; ditoP = null; pacco.classList.add('via');
+  setTimeout(() => pacco.classList.add('nascosto'), 850);
+  if (audio && audio.c.state === 'running')                                                         // Jingle Bells
+    [[659, 0], [659, 1], [659, 2], [659, 4], [659, 5], [659, 6], [659, 8], [784, 9], [523, 10], [587, 11], [659, 12]].forEach(([f, q]) => nota(f, q * 0.17, 0.25, 'square', 0.07));
+}
+pacco.addEventListener('pointerdown', e => { if (!carta) return; avviaAudio(); ditoP = { x: e.clientX, y: e.clientY }; strappa(ditoP.x, ditoP.y); fruscio(); });
+window.addEventListener('pointermove', e => {
+  if (!ditoP || !carta) return;
+  const dx = e.clientX - ditoP.x, dy = e.clientY - ditoP.y, n = Math.ceil(Math.hypot(dx, dy) / 16);
+  for (let i = 1; i <= n; i++) strappa(ditoP.x + dx * i / n, ditoP.y + dy * i / n);
+  ditoP = { x: e.clientX, y: e.clientY }; fruscio();
+});
+['pointerup', 'pointercancel'].forEach(n => window.addEventListener(n, () => { if (!ditoP) return; ditoP = null; avviaAudio(); if (carta && strappati > carta.length * 0.4) scartato(); }));
+window.addEventListener('resize', () => { if (carta && !strappati) incarta(); });
+
 resize();
+if (!PROVA.has('finale') && leggi('setN') < SET_PER_VINCERE) { incarta(); pacco.classList.remove('nascosto'); }
 requestAnimationFrame(ciclo);
 $('btnInizia').addEventListener('click', () => { avviaAudio(); inizia(); });
 $('btnRiprova').addEventListener('click', () => { avviaAudio(); inizia(); });
