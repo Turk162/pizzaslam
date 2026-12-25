@@ -350,7 +350,7 @@ $('pallina').addEventListener('click', () => {
 
 // ---- Apertura: lo schermo è un pacco, la carta si strappa col dito ----
 const pacco = $('pacco'), pg = pacco.getContext('2d'), PU = 4;   // PU = lato di un "pixel" della carta
-let carta = null, pw = 0, ph = 0, strappati = 0, ditoP = null, ultimoFruscio = 0;
+let carta = null, pw = 0, ph = 0, strappati = 0, ditoP = null;
 function incarta() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   pacco.width = W * dpr; pacco.height = H * dpr; pg.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -388,18 +388,33 @@ function strappa(x, y) {
     else if (d < r + 1.6) { pg.fillStyle = '#fff8e0'; pg.fillRect(X * PU, Y * PU, PU, PU); }        // bianco della carta strappata
   }
 }
+// Strappo vero (audio/carta.mp3): gira in loop e si sente solo mentre il dito si muove
+let cartaDati = null, cartaBuf = null, cartaVol = null;
+fetch('audio/carta.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { cartaDati = b; }).catch(() => {});
 function fruscio() {
-  const ora = performance.now(); if (!audio || audio.c.state !== 'running' || ora - ultimoFruscio < 90) return;
-  ultimoFruscio = ora;
-  const n = Math.floor(audio.c.sampleRate * 0.09), b = audio.c.createBuffer(1, n, audio.c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) * 0.15;
-  const s = audio.c.createBufferSource(); s.buffer = b; s.connect(audio.c.destination); s.start();
+  if (!audio || audio.c.state !== 'running') return;
+  const c = audio.c;
+  if (!cartaVol) {
+    if (cartaDati) { const d = cartaDati; cartaDati = null; c.decodeAudioData(d, b => { cartaBuf = b; }, () => {}); }
+    if (!cartaBuf) return;
+    cartaVol = c.createGain(); cartaVol.gain.value = 0; cartaVol.connect(c.destination);
+    const s = c.createBufferSource(); s.buffer = cartaBuf; s.loop = true; s.connect(cartaVol); s.start();
+    cartaVol.sorgente = s;
+  }
+  const g = cartaVol.gain, ora = c.currentTime;
+  g.cancelScheduledValues(ora); g.setTargetAtTime(0.5, ora, 0.015); g.setTargetAtTime(0, ora + 0.12, 0.05);
 }
 function scartato() {
   carta = null; ditoP = null; pacco.classList.add('via');
+  fruscio();
+  if (cartaVol) {                                          // ultimo strappo mentre la carta cade
+    const g = cartaVol.gain, ora = audio.c.currentTime;
+    g.cancelScheduledValues(ora); g.setTargetAtTime(0.5, ora, 0.015); g.setTargetAtTime(0, ora + 0.45, 0.12);
+    cartaVol.sorgente.stop(ora + 1.5);
+  }
   setTimeout(() => pacco.classList.add('nascosto'), 850);
   if (audio && audio.c.state === 'running')                                                         // Jingle Bells
-    [[659, 0], [659, 1], [659, 2], [659, 4], [659, 5], [659, 6], [659, 8], [784, 9], [523, 10], [587, 11], [659, 12]].forEach(([f, q]) => nota(f, q * 0.17, 0.25, 'square', 0.07));
+    [[659, 0], [659, 1], [659, 2], [659, 4], [659, 5], [659, 6], [659, 8], [784, 9], [523, 10], [587, 11], [659, 12]].forEach(([f, q]) => nota(f, 0.6 + q * 0.17, 0.25, 'square', 0.07));
 }
 pacco.addEventListener('pointerdown', e => { if (!carta) return; avviaAudio(); ditoP = { x: e.clientX, y: e.clientY }; strappa(ditoP.x, ditoP.y); fruscio(); });
 window.addEventListener('pointermove', e => {
