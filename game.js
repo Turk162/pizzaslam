@@ -402,14 +402,14 @@ function fruscio() {
     cartaVol.sorgente = s;
   }
   const g = cartaVol.gain, ora = c.currentTime;
-  g.cancelScheduledValues(ora); g.setTargetAtTime(0.5, ora, 0.015); g.setTargetAtTime(0, ora + 0.12, 0.05);
+  g.cancelScheduledValues(ora); g.setTargetAtTime(0.12, ora, 0.015); g.setTargetAtTime(0, ora + 0.12, 0.05);
 }
 function scartato() {
   carta = null; ditoP = null; pacco.classList.add('via');
   fruscio();
   if (cartaVol) {                                          // ultimo strappo mentre la carta cade
     const g = cartaVol.gain, ora = audio.c.currentTime;
-    g.cancelScheduledValues(ora); g.setTargetAtTime(0.5, ora, 0.015); g.setTargetAtTime(0, ora + 0.45, 0.12);
+    g.cancelScheduledValues(ora); g.setTargetAtTime(0.12, ora, 0.015); g.setTargetAtTime(0, ora + 0.45, 0.12);
     cartaVol.sorgente.stop(ora + 1.5);
   }
   setTimeout(() => pacco.classList.add('nascosto'), 850);
